@@ -1,0 +1,51 @@
+---
+version: 0.1
+
+runson: ${matrix.os}
+
+matrix:
+  os:
+    - win
+    - win11
+
+report: true    
+
+runtime:
+  - language: node
+    version: "20"
+
+pre:
+  - node --version
+  - npm install
+  - npx playwright install chromium --with-deps
+
+env:
+  TEST_ENV: qa
+  TEST_FORM_PASSWORD: "{{.secrets.TEST_FORM_PASSWORD}}"
+
+cacheKey: '{{ checksum "package-lock.json" }}'
+
+cacheDirectories:
+  - node_modules
+
+testSuites:
+  - npx playwright test
+
+mergeArtifacts: true
+
+uploadArtefacts:
+  - name: Playwright-Reports
+    path:
+      - playwright-report/**
+  - name: Test-Results
+    path:
+      - test-results/**
+
+post:
+  - echo "Playwright 102 HyperExecute execution completed"
+
+jobLabel:
+  - Playwright-102
+  - Playwright
+  - Windows-Windows11
+  - Certification
